@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Exo+2:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#1b2028;--bg2:#2d353f;--bg3:#3d4852;
+  --bordo:#7b1c2e;--bordo-d:#490f1b;--bordo-l:#f5e8eb;
+  --verde:#287b50;--verde-l:#e1f5ee;
+  --azul:#1a3a6a;--azul-l:#e6f1fb;
+  --amber:#c4405b;
+  --off:#f7f4f2;--bege:#f0ece9;
+  --border:#3d4852;--border-l:#e0dbd7;
+  --text:#e8eaed;--text2:#9ba8b4;--text3:#5a6673;
+}
+body{font-family:'Exo 2',sans-serif;background:var(--off);color:#2d353f;min-height:100vh;display:flex;flex-direction:column;font-size:13px;}
+
+/* HEADER */
+.hdr{background:var(--bg);border-bottom:2px solid var(--bordo);height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:200;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-bar{width:4px;height:34px;background:var(--bordo);}
+.logo-txt{font-family:'Barlow',sans-serif;font-weight:800;font-size:18px;line-height:.95;color:#fff;}
+.logo-txt span{color:var(--text2);font-weight:500;}
+.hdr-nav{display:flex;align-items:center;gap:4px;margin-left:32px;}
+.nav-tab{background:none;border:none;color:var(--text2);font-family:'Barlow',sans-serif;font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;padding:6px 14px;border-radius:4px;cursor:pointer;transition:all .15s;position:relative;}
+.nav-tab:hover{color:#fff;background:var(--bg2);}
+.nav-tab.active{color:#fff;}
+.nav-tab.active::after{content:'';position:absolute;bottom:-14px;left:0;right:0;height:2px;background:var(--bordo);}
+.hdr-r{display:flex;align-items:center;gap:10px;}
+.date-pill{font-size:11px;color:var(--text2);background:var(--bg2);padding:4px 10px;border-radius:4px;font-family:'Exo 2',sans-serif;}
+.imp-btn{background:var(--bordo);color:#fff;border:none;padding:7px 16px;border-radius:5px;font-family:'Barlow',sans-serif;font-weight:700;font-size:12px;letter-spacing:.3px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .15s;}
+.imp-btn:hover{background:var(--bordo-d);}
+.imp-btn svg{width:13px;height:13px;}
+#fileInput{display:none;}
+
+/* LAYOUT */
+.body{display:flex;flex:1;min-height:0;}
+
+/* SIDEBAR */
+.sidebar{width:200px;min-width:200px;background:var(--bg);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:16px 12px;gap:18px;}
+.sb-section{display:flex;flex-direction:column;gap:6px;}
+.sb-lbl{font-family:'Barlow',sans-serif;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);padding-bottom:5px;border-bottom:1px solid var(--border);}
+.sb-btn{background:none;border:1px solid var(--border);border-radius:4px;padding:6px 10px;font-family:'Exo 2',sans-serif;font-size:12px;color:var(--text2);cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center;transition:all .15s;}
+.sb-btn:hover{border-color:var(--bordo);color:#fff;}
+.sb-btn.active{background:rgba(123,28,46,.2);border-color:var(--bordo);color:#fff;}
+.sb-cnt{font-size:10px;background:var(--bg3);color:var(--text2);padding:1px 6px;border-radius:8px;}
+.sb-btn.active .sb-cnt{background:var(--bordo);color:#fff;}
+.sb-search{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:6px 10px;font-family:'Exo 2',sans-serif;font-size:12px;color:var(--text);outline:none;}
+.sb-search::placeholder{color:var(--text3);}
+.sb-search:focus{border-color:var(--bordo);}
+.sb-stat{background:var(--bg2);border-radius:4px;padding:8px 10px;}
+.sb-stat-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;}
+.sb-stat-val{font-family:'Barlow',sans-serif;font-size:15px;font-weight:700;color:var(--text);}
+.sl-wrap{display:flex;flex-direction:column;gap:3px;}
+.sl-wrap label{font-size:10px;color:var(--text2);display:flex;justify-content:space-between;}
+.sl-wrap input[type=range]{width:100%;accent-color:var(--bordo);}
+
+/* MAIN */
+.main{flex:1;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:16px;}
+
+/* UPLOAD */
+.upload{background:#fff;border:2px dashed var(--bordo);border-radius:10px;padding:56px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;transition:background .2s;}
+.upload:hover{background:var(--bordo-l);}
+.upload-icon{width:44px;height:44px;background:var(--bordo-l);border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.upload-title{font-family:'Barlow',sans-serif;font-size:16px;font-weight:700;color:#2d353f;}
+.upload-sub{font-size:12px;color:#5a6673;}
+.upload-fmt{font-size:11px;color:var(--bordo);background:var(--bordo-l);padding:3px 12px;border-radius:10px;}
+
+/* SECTION TITLE */
+.sec-title{font-family:'Barlow',sans-serif;font-size:11px;font-weight:700;color:#5a6673;text-transform:uppercase;letter-spacing:.7px;display:flex;align-items:center;gap:8px;}
+.sec-title::before{content:'';display:block;width:3px;height:12px;background:var(--bordo);}
+
+/* KPI CARDS */
+.kpi-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.kpi-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.kpi-grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.kcard{background:#fff;border-radius:8px;padding:14px 16px;border:1px solid var(--border-l);border-top:3px solid transparent;position:relative;}
+.kcard.c-neu{border-top-color:#5a6673;}
+.kcard.c-sob{border-top-color:var(--verde);}
+.kcard.c-fal{border-top-color:var(--bordo);}
+.kcard.c-dif{border-top-color:#c4405b;}
+.kcard.c-azul{border-top-color:var(--azul);}
+.kcard-icon{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.kcard-icon.i-neu{background:#f0ece9;}
+.kcard-icon.i-sob{background:var(--verde-l);}
+.kcard-icon.i-fal{background:var(--bordo-l);}
+.kcard-icon.i-dif{background:#fde8ec;}
+.kcard-icon.i-azul{background:var(--azul-l);}
+.kcard-lbl{font-size:10px;color:#5a6673;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;}
+.kcard-val{font-family:'Barlow',sans-serif;font-size:24px;font-weight:800;color:#2d353f;line-height:1;}
+.kcard-val.v-sob{color:var(--verde);}
+.kcard-val.v-fal{color:var(--bordo);}
+.kcard-val.v-azul{color:var(--azul);}
+.kcard-sub{font-size:10px;color:#5a6673;margin-top:5px;}
+
+/* DARK CARDS */
+.kcard-dark{border-radius:8px;padding:14px 16px;position:relative;overflow:hidden;}
+.kcard-dark .kcard-lbl{color:rgba(255,255,255,.65);}
+.kcard-dark .kcard-val{color:#fff;}
+.kcard-dark .kcard-sub{color:rgba(255,255,255,.5);}
+.kcard-dark .kcard-icon-dark{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);}
+.kd-chumbo{background:var(--bg);}
+.kd-bordo{background:var(--bordo);}
+.kd-slate{background:var(--bg3);}
+
+/* ACURACY CARDS */
+.acc-card{background:#fff;border:1px solid var(--border-l);border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:14px;}
+.ring-wrap{position:relative;width:56px;height:56px;flex-shrink:0;}
+.ring-wrap canvas{width:56px!important;height:56px!important;}
+.ring-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Barlow',sans-serif;font-size:10px;font-weight:800;}
+
+/* CHARTS */
+.chart-grid21{display:grid;grid-template-columns:2fr 1fr;gap:12px;}
+.chart-grid12{display:grid;grid-template-columns:1fr 2fr;gap:12px;}
+.chart-grid11{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.chart-grid13{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.ccard{background:#fff;border:1px solid var(--border-l);border-radius:8px;padding:16px;}
+.ccard-title{font-family:'Barlow',sans-serif;font-size:12px;font-weight:700;color:#2d353f;display:flex;align-items:center;gap:7px;margin-bottom:2px;}
+.ccard-title::before{content:'';display:block;width:3px;height:12px;background:var(--bordo);}
+.ccard-sub{font-size:10px;color:#5a6673;margin-bottom:12px;padding-left:10px;}
+.legend-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px;}
+.leg{display:flex;align-items:center;gap:4px;font-size:10px;color:#5a6673;}
+.leg-sq{width:10px;height:10px;border-radius:2px;display:inline-block;}
+
+/* TABLE */
+.tcard{background:#fff;border:1px solid var(--border-l);border-radius:8px;overflow:hidden;}
+.thead-row{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border-l);}
+.thead-title{font-family:'Barlow',sans-serif;font-size:12px;font-weight:700;color:#2d353f;display:flex;align-items:center;gap:7px;}
+.thead-title::before{content:'';display:block;width:3px;height:12px;background:var(--bordo);}
+.twrap{overflow-x:auto;max-height:400px;overflow-y:auto;}
+table{width:100%;border-collapse:collapse;font-size:11px;}
+thead th{background:var(--bege);padding:7px 12px;text-align:left;font-family:'Barlow',sans-serif;font-size:10px;font-weight:700;color:#5a6673;text-transform:uppercase;letter-spacing:.4px;position:sticky;top:0;cursor:pointer;user-select:none;}
+thead th:hover{background:#e8e3df;}
+th.r,td.r{text-align:right;}
+tbody tr{border-bottom:1px solid #f7f4f2;cursor:pointer;transition:background .1s;}
+tbody tr:hover{background:#fdf9f7;}
+tbody td{padding:7px 12px;color:#2d353f;}
+.badge{display:inline-block;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700;}
+.b-sob{background:var(--verde-l);color:var(--verde);}
+.b-fal{background:var(--bordo-l);color:var(--bordo);}
+.b-ok{background:#f0ece9;color:#5a6673;}
+.sku{font-family:'Barlow',sans-serif;font-size:10px;color:#5a6673;}
+
+/* DRAWER */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;}
+.ov.open{display:block;}
+.drw{position:fixed;right:0;top:0;bottom:0;width:320px;background:#fff;z-index:301;border-left:3px solid var(--bordo);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease;}
+.drw.open{transform:translateX(0);}
+.drw-head{background:var(--bg);padding:16px 18px;display:flex;justify-content:space-between;align-items:flex-start;}
+.drw-name{font-family:'Barlow',sans-serif;font-size:14px;font-weight:700;color:#fff;line-height:1.3;}
+.drw-sku{font-size:10px;color:var(--text2);margin-top:3px;}
+.drw-close{background:none;border:none;color:var(--text2);cursor:pointer;font-size:16px;}
+.drw-body{padding:16px 18px;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;}
+.drw-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f0ece9;}
+.drw-lbl{font-size:11px;color:#5a6673;}
+.drw-val{font-family:'Barlow',sans-serif;font-size:12px;font-weight:700;color:#2d353f;}
+.drw-sec{font-family:'Barlow',sans-serif;font-size:10px;font-weight:700;color:#5a6673;text-transform:uppercase;letter-spacing:.6px;margin-top:4px;}
+.drw-analysis{background:var(--bege);border-radius:6px;padding:12px;font-size:11px;color:#2d353f;line-height:1.7;}
+.drw-analysis strong{color:var(--bordo);}
+.tag{display:inline-block;padding:3px 10px;border-radius:8px;font-size:10px;font-weight:700;}
+
+/* PAGE sections */
+.page{display:none;}
+.page.active{display:flex;flex-direction:column;gap:16px;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div style="display:flex;align-items:center;">
+    <div class="logo">
+      <div class="logo-bar"></div>
+      <div class="logo-txt">CON<br><span>TECH</span></div>
+    </div>
+    <div style="width:1px;height:28px;background:var(--border);margin:0 18px;"></div>
+    <nav class="hdr-nav">
+      <button class="nav-tab active" onclick="goPage('kpis',this)">KPIs</button>
+      <button class="nav-tab" onclick="goPage('graficos',this)">Gráficos</button>
+      <button class="nav-tab" onclick="goPage('analise',this)">Análise</button>
+      <button class="nav-tab" onclick="goPage('tabela',this)">Tabela</button>
+    </nav>
+  </div>
+  <div class="hdr-r">
+    <div class="date-pill" id="datePill">Nenhum arquivo</div>
+    <button class="imp-btn" onclick="document.getElementById('fileInput').click()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 1v9M4 6l4 4 4-4M1 12v2a1 1 0 001 1h12a1 1 0 001-1v-2"/></svg>
+      Importar CSV
+    </button>
+    <input type="file" id="fileInput" accept=".csv" onchange="loadCSV(event)">
+  </div>
+</header>
+
+<div class="body">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-section">
+    <div class="sb-lbl">Busca</div>
+    <input class="sb-search" type="text" placeholder="SKU ou produto…" id="srch" oninput="applyFilters()">
+  </div>
+  <div class="sb-section">
+    <div class="sb-lbl">Status</div>
+    <button class="sb-btn active" data-st="todos" onclick="setSt(this)">Todos <span class="sb-cnt" id="cnt-todos">0</span></button>
+    <button class="sb-btn" data-st="sobra" onclick="setSt(this)">Sobras <span class="sb-cnt" id="cnt-sobra">0</span></button>
+    <button class="sb-btn" data-st="falta" onclick="setSt(this)">Faltas <span class="sb-cnt" id="cnt-falta">0</span></button>
+    <button class="sb-btn" data-st="ok" onclick="setSt(this)">Sem divergência <span class="sb-cnt" id="cnt-ok">0</span></button>
+  </div>
+  <div class="sb-section">
+    <div class="sb-lbl">Divergência (un.)</div>
+    <div class="sl-wrap"><label><span>Mín</span><span id="slMinV">0</span></label><input type="range" id="slMin" min="0" max="1000" step="1" value="0" oninput="updSl('min')"></div>
+    <div class="sl-wrap"><label><span>Máx</span><span id="slMaxV">1000</span></label><input type="range" id="slMax" min="0" max="1000" step="1" value="1000" oninput="updSl('max')"></div>
+  </div>
+  <div class="sb-section">
+    <div class="sb-lbl">Navegação rápida</div>
+    <button class="sb-btn" onclick="goPage('kpis',null)">↗ KPIs Gerais</button>
+    <button class="sb-btn" onclick="goPage('graficos',null)">↗ Gráficos</button>
+    <button class="sb-btn" onclick="goPage('analise',null)">↗ Análise Avançada</button>
+    <button class="sb-btn" onclick="goPage('tabela',null)">↗ Todos os SKUs</button>
+  </div>
+  <div class="sb-section">
+    <div class="sb-lbl">Resumo</div>
+    <div class="sb-stat"><div class="sb-stat-lbl">SKUs filtrados</div><div class="sb-stat-val" id="sb-skus">—</div></div>
+    <div class="sb-stat"><div class="sb-stat-lbl">Valor em risco</div><div class="sb-stat-val" id="sb-risco" style="color:var(--bordo);">—</div></div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main" id="mainArea">
+
+  <!-- UPLOAD -->
+  <div class="upload" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+    <div class="upload-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7b1c2e" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+    </div>
+    <div class="upload-title">Importar arquivo de inventário</div>
+    <div class="upload-sub">Clique aqui ou arraste seu arquivo CSV</div>
+    <div class="upload-fmt">CSV · UTF-8</div>
+  </div>
+
+  <!-- PAGE: KPIs -->
+  <div class="page" id="page-kpis">
+
+    <div class="sec-title">Quantidades</div>
+    <div class="kpi-grid4">
+      <div class="kcard c-neu">
+        <div class="kcard-icon i-neu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5a6673" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg></div>
+        <div class="kcard-lbl">Unidades Contadas</div>
+        <div class="kcard-val" id="k-contadas">—</div>
+        <div class="kcard-sub">Total inventariado</div>
+      </div>
+      <div class="kcard c-sob">
+        <div class="kcard-icon i-sob"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#287b50" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+        <div class="kcard-lbl">Quantidade Sobras</div>
+        <div class="kcard-val v-sob" id="k-sob-un">—</div>
+        <div class="kcard-sub" id="k-sob-skus">—</div>
+      </div>
+      <div class="kcard c-fal">
+        <div class="kcard-icon i-fal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7b1c2e" stroke-width="2.2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div>
+        <div class="kcard-lbl">Quantidade Faltas</div>
+        <div class="kcard-val v-fal" id="k-fal-un">—</div>
+        <div class="kcard-sub" id="k-fal-skus">—</div>
+      </div>
+      <div class="kcard c-dif">
+        <div class="kcard-icon i-dif"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c4405b" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <div class="kcard-lbl">Diferença Total</div>
+        <div class="kcard-val" id="k-diff-un">—</div>
+        <div class="kcard-sub">Sobras − Faltas (un.)</div>
+      </div>
+    </div>
+
+    <div class="sec-title">Acurácia</div>
+    <div class="kpi-grid4">
+      <div class="kcard c-azul">
+        <div class="kcard-icon i-azul"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a3a6a" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div class="kcard-lbl">Unidades Diferença</div>
+        <div class="kcard-val v-azul" id="k-un-diff">—</div>
+        <div class="kcard-sub">Total absoluto divergente</div>
+      </div>
+      <div class="kcard c-sob">
+        <div class="kcard-icon i-sob"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#287b50" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <div class="kcard-lbl">% Acurácia</div>
+        <div class="kcard-val v-sob" id="k-acuracia">—</div>
+        <div class="kcard-sub">SKUs sem divergência</div>
+      </div>
+      <div class="kcard c-fal">
+        <div class="kcard-icon i-fal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7b1c2e" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+        <div class="kcard-lbl">% Diferença</div>
+        <div class="kcard-val v-fal" id="k-pct-diff">—</div>
+        <div class="kcard-sub">SKUs com divergência</div>
+      </div>
+      <div class="kcard c-neu">
+        <div class="kcard-icon i-neu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5a6673" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg></div>
+        <div class="kcard-lbl">Total SKUs</div>
+        <div class="kcard-val" id="k-tot-skus">—</div>
+        <div class="kcard-sub" id="k-tot-sub">—</div>
+      </div>
+    </div>
+
+    <div class="sec-title">Valor Financeiro</div>
+    <div class="kpi-grid3">
+      <div class="kcard-dark kd-chumbo">
+        <div class="kcard-icon-dark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div>
+        <div class="kcard-lbl">Valor das Sobras</div>
+        <div class="kcard-val" id="k-val-sob">—</div>
+        <div class="kcard-sub" id="k-val-sob-sub">—</div>
+      </div>
+      <div class="kcard-dark kd-bordo">
+        <div class="kcard-icon-dark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/></svg></div>
+        <div class="kcard-lbl">Valor das Faltas</div>
+        <div class="kcard-val" id="k-val-fal">—</div>
+        <div class="kcard-sub" id="k-val-fal-sub">—</div>
+      </div>
+      <div class="kcard-dark kd-slate">
+        <div class="kcard-icon-dark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+        <div class="kcard-lbl">Valor Diferença</div>
+        <div class="kcard-val" id="k-val-diff">—</div>
+        <div class="kcard-sub">Sobras − Faltas</div>
+      </div>
+    </div>
+
+    <!-- MINI CHARTS on KPI page -->
+    <div class="chart-grid11">
+      <div class="acc-card">
+        <div class="ring-wrap"><canvas id="ringAcc" role="img" aria-label="Gauge acurácia"></canvas><div class="ring-val" id="ringAccVal" style="color:var(--verde);">—</div></div>
+        <div><div class="kcard-lbl">Acurácia geral</div><div class="kcard-val v-sob" id="k-acc2">—</div><div class="kcard-sub">Proporção de SKUs corretos</div></div>
+      </div>
+      <div class="acc-card">
+        <div class="ring-wrap"><canvas id="ringDif" role="img" aria-label="Gauge diferença"></canvas><div class="ring-val" id="ringDifVal" style="color:var(--bordo);">—</div></div>
+        <div><div class="kcard-lbl">% Divergência</div><div class="kcard-val v-fal" id="k-dif2">—</div><div class="kcard-sub">SKUs com qualquer diferença</div></div>
+      </div>
+    </div>
+
+  </div><!-- /page-kpis -->
+
+  <!-- PAGE: GRÁFICOS -->
+  <div class="page" id="page-graficos">
+
+    <div class="chart-grid21">
+      <div class="ccard">
+        <div class="ccard-title">Top 15 — Maior divergência por valor</div>
+        <div class="ccard-sub">SKUs com maior impacto financeiro no inventário</div>
+        <div style="position:relative;height:340px;"><canvas id="cTop" role="img" aria-label="Top SKUs por valor de divergência"></canvas></div>
+      </div>
+      <div class="ccard">
+        <div class="ccard-title">Sobras vs. Faltas</div>
+        <div class="ccard-sub">Distribuição financeira por tipo</div>
+        <div class="legend-row"><span class="leg"><span class="leg-sq" style="background:#287b50;"></span>Sobras</span><span class="leg"><span class="leg-sq" style="background:#7b1c2e;"></span>Faltas</span></div>
+        <div style="position:relative;height:280px;"><canvas id="cDonut" role="img" aria-label="Donut sobras vs faltas"></canvas></div>
+        <div id="donutLabels" style="margin-top:10px;font-family:'Barlow',sans-serif;font-size:11px;color:#5a6673;text-align:center;"></div>
+      </div>
+    </div>
+
+    <div class="chart-grid11">
+      <div class="ccard">
+        <div class="ccard-title">Perfil de divergência — faixas</div>
+        <div class="ccard-sub">Quantos SKUs por magnitude de divergência</div>
+        <div style="position:relative;height:200px;"><canvas id="cHisto" role="img" aria-label="Histograma divergência"></canvas></div>
+      </div>
+      <div class="ccard">
+        <div class="ccard-title">Dispersão — Valor unitário × Divergência</div>
+        <div class="ccard-sub">Produtos de alto risco: caro + muito divergente</div>
+        <div class="legend-row"><span class="leg"><span class="leg-sq" style="background:rgba(40,123,80,.7);"></span>Sobra</span><span class="leg"><span class="leg-sq" style="background:rgba(123,28,46,.7);"></span>Falta</span></div>
+        <div style="position:relative;height:200px;"><canvas id="cScatter" role="img" aria-label="Scatter valor unitário vs divergência"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-grid13">
+      <div class="ccard">
+        <div class="ccard-title">SKUs por status</div>
+        <div class="ccard-sub">Proporção geral de resultados</div>
+        <div class="legend-row"><span class="leg"><span class="leg-sq" style="background:#287b50;"></span>Sobra</span><span class="leg"><span class="leg-sq" style="background:#7b1c2e;"></span>Falta</span><span class="leg"><span class="leg-sq" style="background:#5a6673;"></span>OK</span></div>
+        <div style="position:relative;height:180px;"><canvas id="cPie" role="img" aria-label="Pizza status SKUs"></canvas></div>
+      </div>
+      <div class="ccard">
+        <div class="ccard-title">Top 10 — Maior sobra em unidades</div>
+        <div class="ccard-sub">SKUs com excesso físico</div>
+        <div style="position:relative;height:180px;"><canvas id="cTopSob" role="img" aria-label="Top sobras unidades"></canvas></div>
+      </div>
+      <div class="ccard">
+        <div class="ccard-title">Top 10 — Maior falta em unidades</div>
+        <div class="ccard-sub">SKUs com maior déficit físico</div>
+        <div style="position:relative;height:180px;"><canvas id="cTopFal" role="img" aria-label="Top faltas unidades"></canvas></div>
+      </div>
+    </div>
+
+  </div><!-- /page-graficos -->
+
+  <!-- PAGE: ANÁLISE AVANÇADA -->
+  <div class="page" id="page-analise">
+
+    <div class="chart-grid11">
+      <div class="ccard">
+        <div class="ccard-title">Curva de Pareto — Valor de divergência</div>
+        <div class="ccard-sub">% acumulado do valor de divergência por SKU (80/20)</div>
+        <div style="position:relative;height:240px;"><canvas id="cPareto" role="img" aria-label="Curva de Pareto divergência"></canvas></div>
+      </div>
+      <div class="ccard">
+        <div class="ccard-title">Relação estoque × contagem</div>
+        <div class="ccard-sub">Cada ponto é um SKU — linha diagonal = perfeito</div>
+        <div class="legend-row"><span class="leg"><span class="leg-sq" style="background:rgba(40,123,80,.6);"></span>Sobra</span><span class="leg"><span class="leg-sq" style="background:rgba(123,28,46,.6);"></span>Falta</span><span class="leg"><span class="leg-sq" style="background:rgba(90,102,115,.5);"></span>OK</span></div>
+        <div style="position:relative;height:240px;"><canvas id="cES" role="img" aria-label="Estoque vs contagem scatter"></canvas></div>
+      </div>
+    </div>
+
+    <div class="ccard">
+      <div class="ccard-title">Análise por faixa de valor unitário</div>
+      <div class="ccard-sub">Soma do valor de divergência agrupada pela faixa de preço do produto</div>
+      <div style="position:relative;height:200px;"><canvas id="cFaixa" role="img" aria-label="Valor divergência por faixa de preço unitário"></canvas></div>
+    </div>
+
+    <!-- INSIGHT CARDS -->
+    <div class="sec-title">Insights automáticos</div>
+    <div class="kpi-grid3" id="insightCards" style="gap:12px;"></div>
+
+  </div><!-- /page-analise -->
+
+  <!-- PAGE: TABELA -->
+  <div class="page" id="page-tabela">
+    <div class="tcard">
+      <div class="thead-row">
+        <div class="thead-title">Detalhamento por SKU</div>
+        <span style="font-size:10px;color:#5a6673;" id="tblCount">0 itens</span>
+      </div>
+      <div class="twrap">
+        <table>
+          <thead><tr>
+            <th onclick="srt('sku')">SKU ↕</th>
+            <th onclick="srt('nome')">Produto ↕</th>
+            <th class="r" onclick="srt('estoque')">Estoque ↕</th>
+            <th class="r" onclick="srt('contagem')">Contagem ↕</th>
+            <th class="r" onclick="srt('diferenca')">Diferença ↕</th>
+            <th class="r" onclick="srt('valorUnit')">Vlr. Unit. ↕</th>
+            <th class="r" onclick="srt('valorDiff')">Vlr. Diverg. ↕</th>
+            <th>Status</th>
+          </tr></thead>
+          <tbody id="tBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div><!-- /page-tabela -->
+
+</main>
+</div>
+
+<!-- DRAWER -->
+<div class="ov" id="ov" onclick="closeDrw()"></div>
+<div class="drw" id="drw">
+  <div class="drw-head">
+    <div><div class="drw-name" id="d-nome">—</div><div class="drw-sku" id="d-sku">—</div></div>
+    <button class="drw-close" onclick="closeDrw()">✕</button>
+  </div>
+  <div class="drw-body">
+    <div id="d-tag"></div>
+    <div class="drw-sec">Quantidades</div>
+    <div class="drw-row"><span class="drw-lbl">Estoque sistema</span><span class="drw-val" id="d-est">—</span></div>
+    <div class="drw-row"><span class="drw-lbl">Contagem física</span><span class="drw-val" id="d-cnt">—</span></div>
+    <div class="drw-row"><span class="drw-lbl">Diferença</span><span class="drw-val" id="d-dif">—</span></div>
+    <div class="drw-sec">Financeiro</div>
+    <div class="drw-row"><span class="drw-lbl">Valor unitário</span><span class="drw-val" id="d-vu">—</span></div>
+    <div class="drw-row"><span class="drw-lbl">Valor total estoque</span><span class="drw-val" id="d-vt">—</span></div>
+    <div class="drw-row"><span class="drw-lbl">Valor divergência</span><span class="drw-val" id="d-vd">—</span></div>
+    <div class="drw-sec">Análise</div>
+    <div class="drw-analysis" id="d-anal">—</div>
+  </div>
+</div>
+
+<script>
+let ALL=[], FILT=[], sortCol='valorDiff', sortDir=-1, activeSt='todos';
+let charts={};
+
+/* ---- STATUS LOGIC ----
+   diferenca < 0  → FALTA  (contagem < estoque)
+   diferenca > 0  → SOBRA  (contagem > estoque)
+   diferenca = 0  → OK
+*/
+function getSt(d){return d.diferenca>0?'sobra':d.diferenca<0?'falta':'ok';}
+
+/* ---- PAGE NAVIGATION ---- */
+function goPage(id, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn){document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+  renderAll();
+}
+
+/* ---- CSV LOAD ---- */
+function loadCSV(e){
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{parse(ev.target.result); e.target.value='';
+    document.getElementById('datePill').textContent='Atualizado em '+new Date().toLocaleDateString('pt-BR');};
+  r.readAsText(f,'UTF-8');
+}
+
+function parse(txt){
+  const lines=txt.split(/\r?\n/).filter(l=>l.trim());
+  if(lines.length<2){alert('Arquivo inválido.');return;}
+  const sep=lines[0].includes(';')?';':lines[0].includes('\t')?'\t':',';
+  const hdrs=lines[0].split(sep).map(h=>h.trim().replace(/"/g,'').toLowerCase());
+
+  const fi=(keys)=>{for(let k of keys){const i=hdrs.findIndex(h=>h.includes(k));if(i>=0)return i;}return-1;};
+  const iSku=fi(['sku','cod','ref','code']);
+  const iNome=fi(['nome','produto','descri','name']);
+  const iEst=fi(['estoque','sistema','saldo','qty_sys','quantidade em']);
+  const iCnt=fi(['contagem','contado','físico','fisico','qty_count','resultado']);
+  const iDif=fi(['diferença','diferenca','diff','diverg']);
+  const iVu=fi(['unit','unitário','unitario','preço','preco','custo','vlr unit','valor unit']);
+  const iVt=fi(['valor total','val_total','vl_total','vtotal']);
+  const iVd=fi(['valor da dif','valor dif','vl dif','val dif','valor div','vl_div','valor_dif']);
+
+  const num=s=>{const n=parseFloat(String(s).replace(/[R$\s]/g,'').replace(/\./g,'').replace(',','.'));return isNaN(n)?0:n;};
+  const int=s=>{const n=parseInt(String(s).replace(/[^\d\-]/g,''));return isNaN(n)?0:n;};
+
+  const parsed=[];
+  for(let i=1;i<lines.length;i++){
+    const c=lines[i].split(sep).map(x=>x.trim().replace(/"/g,''));
+    if(c.length<2)continue;
+    const est=iEst>=0?int(c[iEst]):0;
+    const cnt=iCnt>=0?int(c[iCnt]):0;
+    let dif=iDif>=0?int(c[iDif]):cnt-est;
+    const vu=iVu>=0?num(c[iVu]):0;
+    const vt=iVt>=0?num(c[iVt]):vu*Math.abs(est);
+    const vd=iVd>=0?Math.abs(num(c[iVd])):vu*Math.abs(dif);
+    parsed.push({
+      sku:iSku>=0&&c[iSku]?c[iSku]:'—',
+      nome:iNome>=0&&c[iNome]?c[iNome]:'Item '+(i),
+      estoque:est, contagem:cnt, diferenca:dif,
+      valorUnit:vu, valorTotal:vt, valorDiff:vd
+    });
+  }
+  if(!parsed.length){alert('Nenhum dado válido.');return;}
+  ALL=parsed;
+  document.getElementById('uploadArea').style.display='none';
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-kpis').classList.add('active');
+  const maxAbs=Math.max(...ALL.map(d=>Math.abs(d.diferenca)));
+  ['slMin','slMax'].forEach(id=>document.getElementById(id).max=Math.max(maxAbs,100));
+  document.getElementById('slMax').value=Math.max(maxAbs,100);
+  document.getElementById('slMaxV').textContent=Math.max(maxAbs,100);
+  applyFilters();
+}
+
+function applyFilters(){
+  const srch=document.getElementById('srch').value.toLowerCase();
+  const mn=parseInt(document.getElementById('slMin').value)||0;
+  const mx=parseInt(document.getElementById('slMax').value)||999999;
+  FILT=ALL.filter(d=>{
+    const st=getSt(d);
+    if(activeSt!=='todos'&&st!==activeSt)return false;
+    if(srch&&!d.nome.toLowerCase().includes(srch)&&!d.sku.toLowerCase().includes(srch))return false;
+    const ab=Math.abs(d.diferenca);
+    return ab>=mn&&ab<=mx;
+  });
+  srtData(); updateKPIs(); updateBadges(); updateSbStats(); renderAll();
+}
+
+function srtData(){FILT.sort((a,b)=>(a[sortCol]>b[sortCol]?1:-1)*sortDir);}
+function srt(col){if(sortCol===col)sortDir*=-1;else{sortCol=col;sortDir=-1;}srtData();renderTable();}
+function setSt(btn){document.querySelectorAll('.sb-btn[data-st]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');activeSt=btn.dataset.st;applyFilters();}
+function updSl(w){
+  let mn=parseInt(document.getElementById('slMin').value),mx=parseInt(document.getElementById('slMax').value);
+  if(w==='min'&&mn>mx)document.getElementById('slMin').value=mx;
+  if(w==='max'&&mx<mn)document.getElementById('slMax').value=mn;
+  document.getElementById('slMinV').textContent=document.getElementById('slMin').value;
+  document.getElementById('slMaxV').textContent=document.getElementById('slMax').value;
+  applyFilters();
+}
+
+/* ---- FORMATTERS ---- */
+const fmtR=n=>'R$ '+Math.abs(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtN=n=>n.toLocaleString('pt-BR');
+const fmtP=n=>n.toFixed(2)+'%';
+
+/* ---- KPIs ---- */
+function updateKPIs(){
+  const d=FILT, tot=d.length;
+  const sob=d.filter(x=>x.diferenca>0);
+  const fal=d.filter(x=>x.diferenca<0);
+  const ok=d.filter(x=>x.diferenca===0);
+
+  const sumSobUn=sob.reduce((a,x)=>a+x.diferenca,0);
+  const sumFalUn=fal.reduce((a,x)=>a+Math.abs(x.diferenca),0);
+  const sumDiffUn=sumSobUn-sumFalUn;
+  const valSob=sob.reduce((a,x)=>a+x.valorDiff,0);
+  const valFal=fal.reduce((a,x)=>a+x.valorDiff,0);
+  const totUnDiff=sob.reduce((a,x)=>a+x.diferenca,0)+fal.reduce((a,x)=>a+Math.abs(x.diferenca),0);
+  const acuracia=tot>0?ok.length/tot*100:0;
+  const pctDiff=tot>0?(sob.length+fal.length)/tot*100:0;
+
+  set('k-contadas',fmtN(d.reduce((a,x)=>a+x.contagem,0)));
+  set('k-sob-un',fmtN(sumSobUn)+' un.');
+  set('k-sob-skus',sob.length+' SKUs com sobra');
+  set('k-fal-un',fmtN(sumFalUn)+' un.');
+  set('k-fal-skus',fal.length+' SKUs com falta');
+  const ds=sumDiffUn>=0?'+':''; set('k-diff-un',ds+fmtN(sumDiffUn));
+  set('k-un-diff',fmtN(totUnDiff)+' un.');
+  set('k-acuracia',fmtP(acuracia));
+  set('k-pct-diff',fmtP(pctDiff));
+  set('k-tot-skus',fmtN(tot));
+  set('k-tot-sub',ok.length+' OK / '+(sob.length+fal.length)+' c/ divergência');
+  set('k-val-sob',fmtR(valSob));
+  set('k-val-sob-sub',sob.length+' SKUs com sobra');
+  set('k-val-fal',fmtR(valFal));
+  set('k-val-fal-sub',fal.length+' SKUs com falta');
+  const vd=valSob-valFal; set('k-val-diff',(vd>=0?'':'-')+fmtR(Math.abs(vd)));
+  set('k-acc2',fmtP(acuracia)); set('k-dif2',fmtP(pctDiff));
+
+  ring('ringAcc','ringAccVal',acuracia,'#287b50','#e1f5ee');
+  ring('ringDif','ringDifVal',pctDiff,'#7b1c2e','#f5e8eb');
+}
+
+function set(id,v){const el=document.getElementById(id);if(el)el.textContent=v;}
+function ring(cid,vid,pct,color,bg){
+  const el=document.getElementById(cid); if(!el)return;
+  const ctx=el.getContext('2d');
+  el.width=56;el.height=56;
+  const v=Math.max(0,Math.min(100,pct));
+  ctx.clearRect(0,0,56,56);
+  ctx.beginPath();ctx.arc(28,28,22,0,Math.PI*2);ctx.strokeStyle=bg;ctx.lineWidth=6;ctx.stroke();
+  ctx.beginPath();ctx.arc(28,28,22,-Math.PI/2,-Math.PI/2+v/100*Math.PI*2);ctx.strokeStyle=color;ctx.lineWidth=6;ctx.lineCap='round';ctx.stroke();
+  const vel=document.getElementById(vid);if(vel){vel.textContent=v.toFixed(0)+'%';vel.style.color=color;}
+}
+
+function updateBadges(){
+  const sob=ALL.filter(d=>d.diferenca>0).length;
+  const fal=ALL.filter(d=>d.diferenca<0).length;
+  const ok=ALL.filter(d=>d.diferenca===0).length;
+  set('cnt-todos',ALL.length); set('cnt-sobra',sob); set('cnt-falta',fal); set('cnt-ok',ok);
+}
+
+function updateSbStats(){
+  set('sb-skus',fmtN(FILT.length));
+  set('sb-risco',fmtR(FILT.reduce((a,x)=>a+x.valorDiff,0)));
+}
+
+/* ---- RENDER ALL ---- */
+function renderAll(){
+  renderTable();
+  const pg=document.querySelector('.page.active');
+  if(!pg)return;
+  const id=pg.id;
+  if(id==='page-graficos'){rTop();rDonut();rHisto();rScatter();rPie();rTopSob();rTopFal();}
+  else if(id==='page-analise'){rPareto();rES();rFaixa();rInsights();}
+}
+
+/* ---- TABLE ---- */
+function renderTable(){
+  const tb=document.getElementById('tBody'); if(!tb)return;
+  set('tblCount',fmtN(FILT.length)+' itens');
+  tb.innerHTML='';
+  FILT.forEach(d=>{
+    const st=getSt(d);
+    const badge=st==='sobra'?'<span class="badge b-sob">Sobra</span>':st==='falta'?'<span class="badge b-fal">Falta</span>':'<span class="badge b-ok">OK</span>';
+    const dc=d.diferenca>0?'color:#287b50':d.diferenca<0?'color:#7b1c2e':'';
+    const ds=d.diferenca>0?'+':'';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><span class="sku">${d.sku}</span></td><td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${d.nome}">${d.nome}</td><td class="r">${fmtN(d.estoque)}</td><td class="r">${fmtN(d.contagem)}</td><td class="r" style="${dc};font-weight:700;">${ds}${fmtN(d.diferenca)}</td><td class="r">R$ ${d.valorUnit.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td class="r" style="color:#7b1c2e;font-weight:700;">${fmtR(d.valorDiff)}</td><td>${badge}</td>`;
+    tr.onclick=()=>openDrw(d);
+    tb.appendChild(tr);
+  });
+}
+
+/* ---- CHARTS ---- */
+function dc(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+function mkChart(id,cfg){dc(id);const el=document.getElementById(id);if(!el)return;charts[id]=new Chart(el.getContext('2d'),cfg);}
+
+function rTop(){
+  const top=[...FILT].sort((a,b)=>b.valorDiff-a.valorDiff).slice(0,15);
+  mkChart('cTop',{type:'bar',data:{labels:top.map(d=>d.nome.length>24?d.nome.slice(0,24)+'…':d.nome),datasets:[{label:'Valor divergência',data:top.map(d=>+d.valorDiff.toFixed(2)),backgroundColor:top.map(d=>d.diferenca>0?'#287b50':'#7b1c2e'),borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'R$ '+c.raw.toLocaleString('pt-BR',{minimumFractionDigits:2})}}},scales:{x:{ticks:{callback:v=>'R$ '+Math.round(v).toLocaleString('pt-BR'),font:{size:9}},grid:{color:'#f0ece9'}},y:{ticks:{font:{size:9}},grid:{display:false}}}}});
+}
+
+function rDonut(){
+  const valS=FILT.filter(d=>d.diferenca>0).reduce((a,x)=>a+x.valorDiff,0);
+  const valF=FILT.filter(d=>d.diferenca<0).reduce((a,x)=>a+x.valorDiff,0);
+  mkChart('cDonut',{type:'doughnut',data:{labels:['Sobras','Faltas'],datasets:[{data:[+valS.toFixed(2),+valF.toFixed(2)],backgroundColor:['#287b50','#7b1c2e'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'R$ '+c.raw.toLocaleString('pt-BR',{minimumFractionDigits:2})}}}}});
+  const el=document.getElementById('donutLabels');
+  if(el)el.textContent='Sobras: '+fmtR(valS)+' · Faltas: '+fmtR(valF);
+}
+
+function rHisto(){
+  const bins=[{l:'1–5',mn:1,mx:5},{l:'6–10',mn:6,mx:10},{l:'11–20',mn:11,mx:20},{l:'21–50',mn:21,mx:50},{l:'51–100',mn:51,mx:100},{l:'>100',mn:101,mx:1e9}];
+  mkChart('cHisto',{type:'bar',data:{labels:bins.map(b=>b.l),datasets:[{label:'SKUs',data:bins.map(b=>FILT.filter(d=>Math.abs(d.diferenca)>=b.mn&&Math.abs(d.diferenca)<=b.mx).length),backgroundColor:'#2d353f',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{ticks:{font:{size:10},stepSize:1},grid:{color:'#f0ece9'}}}}});
+}
+
+function rScatter(){
+  const pts=FILT.map(d=>({x:+d.valorUnit.toFixed(2),y:Math.abs(d.diferenca),nome:d.nome,st:getSt(d)}));
+  const col=p=>p.st==='sobra'?'rgba(40,123,80,.7)':p.st==='falta'?'rgba(123,28,46,.7)':'rgba(90,102,115,.5)';
+  mkChart('cScatter',{type:'scatter',data:{datasets:[{label:'SKUs',data:pts,backgroundColor:pts.map(col),pointRadius:4,pointHoverRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw.nome||''}: R$ ${c.raw.x.toLocaleString('pt-BR',{minimumFractionDigits:2})} | ${c.raw.y} un.`}}},scales:{x:{ticks:{callback:v=>'R$ '+v.toLocaleString('pt-BR'),font:{size:9}},grid:{color:'#f0ece9'}},y:{ticks:{font:{size:9}},grid:{color:'#f0ece9'}}}}});
+}
+
+function rPie(){
+  const sob=FILT.filter(d=>d.diferenca>0).length;
+  const fal=FILT.filter(d=>d.diferenca<0).length;
+  const ok=FILT.filter(d=>d.diferenca===0).length;
+  mkChart('cPie',{type:'pie',data:{labels:['Sobra','Falta','OK'],datasets:[{data:[sob,fal,ok],backgroundColor:['#287b50','#7b1c2e','#5a6673'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' SKUs'}}}}});
+}
+
+function rTopSob(){
+  const top=[...FILT].filter(d=>d.diferenca>0).sort((a,b)=>b.diferenca-a.diferenca).slice(0,10);
+  mkChart('cTopSob',{type:'bar',data:{labels:top.map(d=>d.nome.length>18?d.nome.slice(0,18)+'…':d.nome),datasets:[{data:top.map(d=>d.diferenca),backgroundColor:'#287b50',borderRadius:3}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:9}},grid:{color:'#f0ece9'}},y:{ticks:{font:{size:9}},grid:{display:false}}}}});
+}
+
+function rTopFal(){
+  const top=[...FILT].filter(d=>d.diferenca<0).sort((a,b)=>a.diferenca-b.diferenca).slice(0,10);
+  mkChart('cTopFal',{type:'bar',data:{labels:top.map(d=>d.nome.length>18?d.nome.slice(0,18)+'…':d.nome),datasets:[{data:top.map(d=>Math.abs(d.diferenca)),backgroundColor:'#7b1c2e',borderRadius:3}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:9}},grid:{color:'#f0ece9'}},y:{ticks:{font:{size:9}},grid:{display:false}}}}});
+}
+
+function rPareto(){
+  const sorted=[...FILT].filter(d=>d.valorDiff>0).sort((a,b)=>b.valorDiff-a.valorDiff);
+  const total=sorted.reduce((a,x)=>a+x.valorDiff,0);
+  let acc=0;
+  const cumPct=sorted.map(d=>{acc+=d.valorDiff;return +(acc/total*100).toFixed(2);});
+  const labels=sorted.map((_,i)=>i+1);
+  mkChart('cPareto',{type:'bar',data:{labels,datasets:[{type:'bar',label:'Valor',data:sorted.map(d=>+d.valorDiff.toFixed(2)),backgroundColor:'rgba(123,28,46,.5)',yAxisID:'y',order:2},{type:'line',label:'% acumulado',data:cumPct,borderColor:'#1a3a6a',backgroundColor:'rgba(26,58,106,.1)',borderWidth:2,pointRadius:0,yAxisID:'y1',order:1,fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label==='% acumulado'?c.raw+'%':'R$ '+c.raw.toLocaleString('pt-BR',{minimumFractionDigits:2})}}},scales:{y:{ticks:{callback:v=>'R$ '+Math.round(v).toLocaleString('pt-BR'),font:{size:9}},grid:{color:'#f0ece9'}},y1:{position:'right',min:0,max:100,ticks:{callback:v=>v+'%',font:{size:9}},grid:{display:false}},x:{display:false}}}});
+}
+
+function rES(){
+  const pts=FILT.map(d=>({x:d.estoque,y:d.contagem,nome:d.nome,st:getSt(d)}));
+  const mx=Math.max(...FILT.map(d=>Math.max(d.estoque,d.contagem)),1);
+  const col=p=>p.st==='sobra'?'rgba(40,123,80,.6)':p.st==='falta'?'rgba(123,28,46,.6)':'rgba(90,102,115,.45)';
+  mkChart('cES',{type:'scatter',data:{datasets:[{label:'SKUs',data:pts,backgroundColor:pts.map(col),pointRadius:4,pointHoverRadius:6},{type:'line',label:'Linha perfeita',data:[{x:0,y:0},{x:mx,y:mx}],borderColor:'rgba(90,102,115,.4)',borderDash:[4,4],borderWidth:1.5,pointRadius:0,fill:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.datasetIndex===1?'Linha perfeita':`${c.raw.nome||''}: est. ${c.raw.x} | cnt. ${c.raw.y}`}}},scales:{x:{title:{display:true,text:'Estoque (sistema)',font:{size:9}},ticks:{font:{size:9}},grid:{color:'#f0ece9'}},y:{title:{display:true,text:'Contagem (físico)',font:{size:9}},ticks:{font:{size:9}},grid:{color:'#f0ece9'}}}}});
+}
+
+function rFaixa(){
+  const faixas=[{l:'< R$ 10',mn:0,mx:10},{l:'R$ 10–50',mn:10,mx:50},{l:'R$ 50–100',mn:50,mx:100},{l:'R$ 100–500',mn:100,mx:500},{l:'R$ 500–1k',mn:500,mx:1000},{l:'> R$ 1k',mn:1000,mx:1e9}];
+  const vals=faixas.map(f=>FILT.filter(d=>d.valorUnit>=f.mn&&d.valorUnit<f.mx).reduce((a,x)=>a+x.valorDiff,0));
+  mkChart('cFaixa',{type:'bar',data:{labels:faixas.map(f=>f.l),datasets:[{label:'Valor divergência',data:vals.map(v=>+v.toFixed(2)),backgroundColor:'#3d4852',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'R$ '+c.raw.toLocaleString('pt-BR',{minimumFractionDigits:2})}}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{ticks:{callback:v=>'R$ '+Math.round(v).toLocaleString('pt-BR'),font:{size:9}},grid:{color:'#f0ece9'}}}}});
+}
+
+function rInsights(){
+  const el=document.getElementById('insightCards'); if(!el)return;
+  const sob=FILT.filter(d=>d.diferenca>0);
+  const fal=FILT.filter(d=>d.diferenca<0);
+  const topRisco=[...FILT].sort((a,b)=>b.valorDiff-a.valorDiff)[0];
+  const topFalUn=[...fal].sort((a,b)=>a.diferenca-b.diferenca)[0];
+  const topSobUn=[...sob].sort((a,b)=>b.diferenca-a.diferenca)[0];
+  const insights=[];
+  if(topRisco)insights.push({cor:'#7b1c2e',bg:'#f5e8eb',titulo:'Maior impacto financeiro',texto:`<strong>${topRisco.nome}</strong>: divergência de R$ ${topRisco.valorDiff.toLocaleString('pt-BR',{minimumFractionDigits:2})} (${topRisco.diferenca>0?'sobra':'falta'} de ${Math.abs(topRisco.diferenca)} un.)`});
+  if(topFalUn)insights.push({cor:'#7b1c2e',bg:'#fde8ec',titulo:'Maior falta em unidades',texto:`<strong>${topFalUn.nome}</strong>: ${Math.abs(topFalUn.diferenca)} un. faltando (valor: ${fmtR(topFalUn.valorDiff)})`});
+  if(topSobUn)insights.push({cor:'#287b50',bg:'#e1f5ee',titulo:'Maior sobra em unidades',texto:`<strong>${topSobUn.nome}</strong>: +${topSobUn.diferenca} un. excedentes (valor: ${fmtR(topSobUn.valorDiff)})`});
+  el.innerHTML=insights.map(ins=>`<div class="kcard" style="border-top-color:${ins.cor};"><div class="kcard-lbl" style="margin-bottom:6px;">${ins.titulo}</div><div style="font-size:12px;line-height:1.6;color:#3d4852;">${ins.texto}</div></div>`).join('');
+}
+
+/* ---- DRAWER ---- */
+function openDrw(d){
+  const st=getSt(d);
+  set('d-nome',d.nome); set('d-sku','SKU: '+d.sku);
+  set('d-est',fmtN(d.estoque)+' un.'); set('d-cnt',fmtN(d.contagem)+' un.');
+  const ds=d.diferenca>0?'+':'';
+  const difEl=document.getElementById('d-dif');
+  if(difEl){difEl.textContent=ds+fmtN(d.diferenca)+' un.';difEl.style.color=st==='sobra'?'#287b50':st==='falta'?'#7b1c2e':'#5a6673';}
+  set('d-vu','R$ '+d.valorUnit.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}));
+  set('d-vt',fmtR(d.valorTotal)); set('d-vd',fmtR(d.valorDiff));
+  const tagEl=document.getElementById('d-tag');
+  const tc=st==='sobra'?'background:#e1f5ee;color:#287b50':st==='falta'?'background:#f5e8eb;color:#7b1c2e':'background:#f0ece9;color:#5a6673';
+  const tl=st==='sobra'?'Sobra de estoque':st==='falta'?'Falta de estoque':'Sem divergência';
+  if(tagEl)tagEl.innerHTML=`<span class="tag" style="${tc}">${tl}</span>`;
+  let anal='';
+  if(st==='ok'){anal='Produto sem divergência. Contagem física confirma o saldo do sistema. Nenhuma ação necessária.';}
+  else if(st==='sobra'){anal=`Este SKU apresenta <strong>sobra de ${fmtN(d.diferenca)} unidade(s)</strong> — contagem física superou o sistema.<br><br>Possíveis causas: recebimento sem lançamento, devolução não registrada, erro de contagem ou transferência não apontada.<br><br>Impacto: <strong>${fmtR(d.valorDiff)}</strong>. Verificar histórico de entradas recentes.`;}
+  else{anal=`Este SKU apresenta <strong>falta de ${fmtN(Math.abs(d.diferenca))} unidade(s)</strong> — estoque sistema maior que contagem física.<br><br>Possíveis causas: avaria, furto, baixa não registrada, erro de contagem ou produto em trânsito não reconhecido.<br><br>Impacto: <strong>${fmtR(d.valorDiff)}</strong>. Recomenda-se auditoria imediata.`;}
+  const anEl=document.getElementById('d-anal');if(anEl)anEl.innerHTML=anal;
+  document.getElementById('ov').classList.add('open');
+  document.getElementById('drw').classList.add('open');
+}
+function closeDrw(){document.getElementById('ov').classList.remove('open');document.getElementById('drw').classList.remove('open');}
+
+/* ---- DRAG/DROP ---- */
+const ua=document.getElementById('uploadArea');
+ua.addEventListener('dragover',e=>{e.preventDefault();ua.style.background='#f5e8eb';});
+ua.addEventListener('dragleave',()=>ua.style.background='');
+ua.addEventListener('drop',e=>{e.preventDefault();ua.style.background='';const f=e.dataTransfer.files[0];if(f&&f.name.endsWith('.csv')){const r=new FileReader();r.onload=ev=>{parse(ev.target.result);document.getElementById('datePill').textContent='Atualizado em '+new Date().toLocaleDateString('pt-BR');};r.readAsText(f,'UTF-8');}});
+</script>
+</body>
+</html>
